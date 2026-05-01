@@ -30,7 +30,7 @@ def test_name_split(df):
     assert df["last_name"].str.strip().ne("").all()
 
 def test_titles_removed(df):
-    forbidden = r"(Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)"
+    forbidden = r"(?:Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)"
     assert ~df["first_name"].str.contains(forbidden, case=False, regex=True).any()
     assert ~df["last_name"].str.contains(forbidden, case=False, regex=True).any()
 
