@@ -1,11 +1,11 @@
 import pytest
 import re
 import pandas as pd
-from transform import transform_customers
+from src.transform import transform_customers
 
 @pytest.fixture
 def raw_df():
-    return pd.read_csv("raw_customers.csv")
+    return pd.read_csv("data/raw_customers.csv")
 
 
 @pytest.fixture
