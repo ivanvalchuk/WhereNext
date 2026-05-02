@@ -1,4 +1,8 @@
 from src.load_pipeline import run_pipeline
 
-if __name__ == "__main__":
+
+def run_customers_pipeline():
     run_pipeline()
+
+if __name__ == "__main__":
+    run_customers_pipeline()
