@@ -14,5 +14,5 @@ with DAG(
 
     run_pipeline_task = PythonOperator(
         task_id="run_pipeline",
-        python_callable=run_pipeline,
+        python_callable=run_pipeline
     )

@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 test.py
 jaffle_shop.egg-info/
+.python-version

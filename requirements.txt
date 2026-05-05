@@ -25,11 +25,12 @@ click==8.3.3
 colorlog==6.10.1
 cron_descriptor==2.0.8
 croniter==6.2.2
-cryptography==47.0.0
+cryptography==48.0.0
 Deprecated==1.3.1
 dill==0.4.1
 dlt==1.26.0
 dnspython==2.8.0
+duckdb==1.5.2
 email-validator==2.3.0
 fastapi==0.136.1
 fastapi-cli==0.0.24
@@ -48,6 +49,7 @@ httpx==0.28.1
 humanize==4.15.0
 idna==3.13
 importlib_metadata==8.7.1
+iniconfig==2.3.0
 itsdangerous==2.2.0
 Jinja2==3.1.6
 jsonpath-ng==1.7.0
@@ -86,6 +88,7 @@ pluggy==1.6.0
 ply==3.11
 protobuf==6.33.6
 psutil==7.2.2
+pyarrow==24.0.0
 pycparser==3.0
 pydantic==2.13.3
 pydantic-extra-types==2.11.1
@@ -94,6 +97,7 @@ pydantic_core==2.46.3
 Pygments==2.20.0
 pygtrie==2.5.0
 PyJWT==2.12.1
+pytest==9.0.3
 python-daemon==3.1.2
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
