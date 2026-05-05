@@ -1,0 +1,15 @@
+version: '3'
+services:
+  airflow:
+    build: .
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - PYTHONPATH=/opt/airflow
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./.dlt:/opt/airflow/.dlt
+    ports:
+      - "8080:8080"
+    command: standalone

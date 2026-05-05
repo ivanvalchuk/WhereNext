@@ -3,7 +3,7 @@ import duckdb
 
 @pytest.fixture
 def con():
-    return duckdb.connect("customers_pipeline.duckdb")
+    return duckdb.connect("data/customers_pipeline.duckdb")
 
 def test_row_count(con):
     result = con.execute("""
