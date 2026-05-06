@@ -3,16 +3,11 @@ import re
 import pandas as pd
 
 from src.config.paths import DATA_DIR
-from src.transform import transform_customers
-
-@pytest.fixture
-def raw_df():
-    return pd.read_csv(DATA_DIR / "raw_customers.csv")
 
 
 @pytest.fixture
-def df(raw_df):
-    return transform_customers(raw_df)
+def df():
+    return pd.read_csv(DATA_DIR / "staged_customers.csv")
 
 def test_columns(df):
     assert list(df.columns) == ["id", "first_name", "last_name"]

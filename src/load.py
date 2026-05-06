@@ -1,23 +1,20 @@
 import dlt
 import pandas as pd
-import logging
 
 from src.config.paths import DATA_DIR 
-from src.transform import transform_customers
 
 
 db_path = DATA_DIR / "customers_pipeline.duckdb"
-csv_path = DATA_DIR / "raw_customers.csv"
+csv_path = DATA_DIR / "staged_customers.csv"
 
-def run_pipeline():
+def load():
 
-    print("Running customers_pipeline")
+    print("Started loading...")
 
     # ensure folders exists
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(csv_path)
-    df = transform_customers(df)
 
     pipeline = dlt.pipeline(
         pipeline_name="customers_pipeline",
@@ -26,15 +23,15 @@ def run_pipeline():
         ),
         dataset_name="raw_data",
     )
-    
+
     load_info = pipeline.run(
         df, 
         table_name="customers",
         write_disposition="replace"
     )
 
-    print("Pipeline completed successfully")
-    print(str(load_info))
+    print("Loading completed successfully")
+
 
 if __name__ == "__main__":
-    run_pipeline()
+    load()
