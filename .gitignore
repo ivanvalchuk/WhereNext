@@ -4,3 +4,4 @@ __pycache__/
 test.py
 jaffle_shop.egg-info/
 .python-version
+customers_pipeline.duckdb

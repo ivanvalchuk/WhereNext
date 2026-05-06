@@ -1,11 +1,13 @@
 import pytest
 import re
 import pandas as pd
+
+from src.config.paths import DATA_DIR
 from src.transform import transform_customers
 
 @pytest.fixture
 def raw_df():
-    return pd.read_csv("data/raw_customers.csv")
+    return pd.read_csv(DATA_DIR / "raw_customers.csv")
 
 
 @pytest.fixture

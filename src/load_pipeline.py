@@ -1,20 +1,20 @@
 import dlt
 import pandas as pd
-from pathlib import Path
 
+from src.config.paths import DATA_DIR 
 from src.transform import transform_customers
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-db_path = BASE_DIR / "data" / "customers_pipeline.duckdb"
+db_path = DATA_DIR / "customers_pipeline.duckdb"
+csv_path = DATA_DIR / "raw_customers.csv"
 
 def run_pipeline():
     print("Running customers_pipeline")
 
-    df = pd.read_csv(BASE_DIR / "data" / "raw_customers.csv")
+    # ensure folders exists
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+
+    df = pd.read_csv(csv_path)
     df = transform_customers(df)
-    
-    # ensure folder exists
-    db_path.parent.mkdir(parents=True, exist_ok=True)
 
     pipeline = dlt.pipeline(
         pipeline_name="customers_pipeline",

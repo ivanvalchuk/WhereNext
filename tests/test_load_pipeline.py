@@ -1,9 +1,11 @@
 import pytest
 import duckdb
 
+from src.config.paths import DATA_DIR
+
 @pytest.fixture
 def con():
-    return duckdb.connect("data/customers_pipeline.duckdb")
+    return duckdb.connect(DATA_DIR / "customers_pipeline.duckdb")
 
 def test_row_count(con):
     result = con.execute("""
