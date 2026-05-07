@@ -4,32 +4,8 @@ from datetime import datetime
 
 from src.transform import transform
 from src.load import load
+from src.utils.testing import run_pytest
 
-import subprocess
-
-def run_test_transform():
-    result = subprocess.run(
-        ["pytest", "tests/test_transform.py", "-v"], 
-        capture_output=True, 
-        text=True)
-    
-    print(result.stdout)
-    print(result.stderr)
-
-    if result.returncode != 0:
-        raise Exception("Tests failed")
-
-def run_test_load():
-    result = subprocess.run(
-        ["pytest", "tests/test_load.py", "-v"], 
-        capture_output=True, 
-        text=True)
-    
-    print(result.stdout)
-    print(result.stderr)
-
-    if result.returncode != 0:
-        raise Exception("Tests failed")
 
 with DAG(
     dag_id="customers_pipeline",
@@ -45,8 +21,9 @@ with DAG(
     )
 
     test_transform_task = PythonOperator(
-    task_id = "test_transform",
-    python_callable=transform
+        task_id = "test_transform",
+        python_callable=run_pytest,
+        op_kwargs={"file": "tests/test_transform.py"}
     )
       
     load_task = PythonOperator(
@@ -56,7 +33,8 @@ with DAG(
 
     test_load_task = PythonOperator(
         task_id="test_load_customers",
-        python_callable=run_test_load
+        python_callable=run_pytest,
+        op_kwargs={"file": "tests/test_load.py"}
     )
 
 transform_task >> test_transform_task >> load_task >> test_load_task

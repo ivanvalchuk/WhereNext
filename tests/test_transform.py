@@ -9,6 +9,9 @@ from src.config.paths import DATA_DIR
 def df():
     return pd.read_csv(DATA_DIR / "staged_customers.csv")
 
+# def test_row_count(df):
+#     assert df.count)
+    
 def test_columns(df):
     assert list(df.columns) == ["id", "first_name", "last_name"]
 
