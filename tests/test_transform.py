@@ -4,13 +4,14 @@ import pandas as pd
 
 from src.config.paths import DATA_DIR
 
+csv_path = DATA_DIR / "staged_customers.csv"
 
 @pytest.fixture
 def df():
-    return pd.read_csv(DATA_DIR / "staged_customers.csv")
+    return pd.read_csv(csv_path)
 
-# def test_row_count(df):
-#     assert df.count)
+def test_row_count(df):
+    assert len(df) == 3102
     
 def test_columns(df):
     assert list(df.columns) == ["id", "first_name", "last_name"]
@@ -18,7 +19,7 @@ def test_columns(df):
 def test_no_nulls(df):
     assert df.isnull().sum().sum() == 0
 
-def test_id_unique(df):
+def test_unique_ids(df):
     assert df["id"].is_unique
 
 def test_id_format(df):
@@ -34,7 +35,7 @@ def test_titles_removed(df):
     assert ~df["first_name"].str.contains(forbidden, case=False, regex=True).any()
     assert ~df["last_name"].str.contains(forbidden, case=False, regex=True).any()
 
-def test_no_duplicate_full_names(df):
+def test_no_duplicate_ids(df):
     assert df.duplicated(subset=["id"]).sum() == 0
 
 def test_split_logic(df):

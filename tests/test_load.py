@@ -3,9 +3,14 @@ import duckdb
 
 from src.config.paths import DATA_DIR
 
+
+db_path = DATA_DIR / "customers_pipeline.duckdb"
+
 @pytest.fixture
 def con():
-    return duckdb.connect(DATA_DIR / "customers_pipeline.duckdb")
+    conn = duckdb.connect(db_path)
+    yield conn
+    conn.close
 
 def test_row_count(con):
     result = con.execute("""
@@ -33,6 +38,25 @@ def test_unique_ids(con):
 
     assert result == 0
 
+def test_id_format(con):
+    result = con.execute("""
+        SELECT COUNT(*)
+        FROM raw_data.customers
+        WHERE id !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+        """)
+
+def test_no_duplicate_ids(con):
+    result = con.execute("""
+        SELECT COUNT(*)
+        FROM (
+            SELECT id
+            FROM raw_data.customers
+            GROUP BY id
+            HAVING COUNT(*) > 1
+            )
+        """).fetchone()[0]
+    assert result == 0
+
 def test_split_logic(con):
     result = con.execute("""
         SELECT COUNT(*)
@@ -44,9 +68,3 @@ def test_split_logic(con):
 
     assert result == 0
 
-def test_id_format(con):
-    result = con.execute("""
-        SELECT COUNT(*)
-        FROM raw_data.customers
-        WHERE id !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
-        """)
