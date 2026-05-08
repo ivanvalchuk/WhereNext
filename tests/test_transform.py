@@ -2,13 +2,13 @@ import pytest
 import re
 import pandas as pd
 
-from src.config.paths import TRANSFORMED_DIR
+from src.transform import transform
 
-csv_path = TRANSFORMED_DIR / "staged_customers.csv"
 
 @pytest.fixture
 def df():
-    return pd.read_csv(csv_path)
+    df = transform()
+    return df
 
 def test_row_count(df):
     assert len(df) == 3102
