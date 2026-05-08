@@ -1,9 +1,9 @@
 import pandas as pd
 import re
 
-from src.config.paths import DATA_DIR
+from src.config.paths import RAW_DIR, TRANSFORMED_DIR
 
-csv_path = DATA_DIR / "raw_customers.csv"
+csv_path = RAW_DIR / "raw_customers.csv"
 
 def transform():
 
@@ -32,7 +32,7 @@ def transform():
     df[["first_name", "last_name"]] = df["clean_name"].str.split(expand=True)
 
     transformed_df = df[["id", "first_name", "last_name"]]
-    transformed_df.to_csv(DATA_DIR / "staged_customers.csv", index=False)
+    transformed_df.to_csv(TRANSFORMED_DIR / "staged_customers.csv", index=False)
 
     print("Transformation completed successfully")
 

@@ -1,10 +1,10 @@
 import pytest
 import duckdb
 
-from src.config.paths import DATA_DIR
+from src.config.paths import WAREHOUSE_DIR
 
 
-db_path = DATA_DIR / "customers_pipeline.duckdb"
+db_path = WAREHOUSE_DIR / "customers_pipeline.duckdb"
 
 @pytest.fixture
 def con():

@@ -1,11 +1,11 @@
 import dlt
 import pandas as pd
 
-from src.config.paths import DATA_DIR 
+from src.config.paths import TRANSFORMED_DIR, WAREHOUSE_DIR 
 
+csv_path = TRANSFORMED_DIR / "staged_customers.csv"
+db_path = WAREHOUSE_DIR / "customers_pipeline.duckdb"
 
-db_path = DATA_DIR / "customers_pipeline.duckdb"
-csv_path = DATA_DIR / "staged_customers.csv"
 
 def load():
 

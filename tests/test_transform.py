@@ -2,9 +2,9 @@ import pytest
 import re
 import pandas as pd
 
-from src.config.paths import DATA_DIR
+from src.config.paths import TRANSFORMED_DIR
 
-csv_path = DATA_DIR / "staged_customers.csv"
+csv_path = TRANSFORMED_DIR / "staged_customers.csv"
 
 @pytest.fixture
 def df():
