@@ -1,7 +1,11 @@
 import re
 import pandas as pd
 
-def validate_row_count(
+# ------------------------------------------------------------------------------------------------------------------------------------------
+# DataFrame validators
+# ------------------------------------------------------------------------------------------------------------------------------------------
+
+def validate_df_row_count(
         df: pd.DataFrame,
         expected_count: int) -> None:
     if len(df) != expected_count:
@@ -10,21 +14,21 @@ def validate_row_count(
             f"got {len(df)}"
         )
 
-def validate_no_nulls(df: pd.DataFrame) -> None:
+def validate_df_no_nulls(df: pd.DataFrame) -> None:
     if df.isnull().sum().sum() > 0:
         raise ValueError(
             "Data contains null values"
         )
 
 
-def validate_unique_ids(df: pd.DataFrame) -> None:
+def validate_df_unique_ids(df: pd.DataFrame) -> None:
     if not df["id"].is_unique:
         raise ValueError(
             "Duplicate IDs detected"
         )
 
 
-def validate_uuid_id_column_format(df: pd.DataFrame) -> None:
+def validate_df_uuid_id_column(df: pd.DataFrame) -> None:
     pattern = re.compile(
         r"^[a-f0-9]{8}-"
         r"[a-f0-9]{4}-"
@@ -42,7 +46,7 @@ def validate_uuid_id_column_format(df: pd.DataFrame) -> None:
         )
     
 
-def validate_required_columns(df: pd.DataFrame) -> None:
+def validate_df_required_columns(df: pd.DataFrame) -> None:
     expected_columns = [
         "id", 
         "first_name", 
@@ -55,7 +59,7 @@ def validate_required_columns(df: pd.DataFrame) -> None:
         )
     
 
-def validate_first_name_values(df: pd.DataFrame) -> None:
+def validate_df_first_name_values(df: pd.DataFrame) -> None:
     
     valid = (
         df["first_name"] \
@@ -70,7 +74,7 @@ def validate_first_name_values(df: pd.DataFrame) -> None:
             )
     
 
-def validate_titles_removed(df: pd.DataFrame):
+def validate_df_titles_removed(df: pd.DataFrame):
     forbidden = ( 
         r"(?:Dr\.|Miss|Mr\.|Mrs\.|Ms\."
         r"|MD|PhD|DDS|DVM|Jr\.|II|III)"
@@ -96,7 +100,7 @@ def validate_titles_removed(df: pd.DataFrame):
         )
     
 
-def validate_split_logic(df: pd.DataFrame) -> None:
+def validate_df_split_logic(df: pd.DataFrame) -> None:
     
     valid_first_name = (
         df["first_name"]

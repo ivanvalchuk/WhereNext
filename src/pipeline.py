@@ -1,4 +1,5 @@
 from src.extract import extract_customers
+from src.warehouse import get_connection
 from src.load import (
     load_raw_customers, 
     load_transformed_customers,
@@ -6,16 +7,8 @@ from src.load import (
 
 from src.transform import transform_customers
 
-from src.validators import (
-    validate_row_count, 
-    validate_no_nulls,
-    validate_unique_ids,
-    validate_uuid_id_column_format,
-    validate_required_columns,
-    validate_first_name_values,
-    validate_titles_removed,
-    validate_split_logic,
-) 
+import src.df_validators as df_validators
+import src.db_validators as db_validators
 
 def run_pipeline() -> None:
 
@@ -32,20 +25,34 @@ def run_pipeline() -> None:
 
     # validate transformed data
     print("Starting transformed data validation...")
-    validate_row_count(transformed_df, expected_count=3102)
-    validate_no_nulls(transformed_df)
-    validate_unique_ids(transformed_df)
-    validate_uuid_id_column_format(transformed_df)
+    df_validators.validate_df_row_count(transformed_df, expected_count=3102)
+    df_validators.validate_df_no_nulls(transformed_df)
+    df_validators.validate_df_unique_ids(transformed_df)
+    df_validators.validate_df_uuid_id_column(transformed_df)
 
-    validate_required_columns(transformed_df)
-    validate_first_name_values(transformed_df)
-    validate_titles_removed(transformed_df)
-    validate_split_logic(transformed_df)
+    df_validators.validate_df_required_columns(transformed_df)
+    df_validators.validate_df_first_name_values(transformed_df)
+    df_validators.validate_df_titles_removed(transformed_df)
+    df_validators.validate_df_split_logic(transformed_df)
 
     print("Data validation completed successfully \n")
 
     # load transformed layer
     load_transformed_customers(transformed_df)
+
+    # validate transformed data
+    print("Starting DB data validation...")
+
+    con = get_connection()
+    db_validators.validate_db_row_count(con=con, expected_count=3102)
+    db_validators.validate_db_no_null(con)
+    db_validators.validate_db_unique_ids(con)
+    db_validators.validate_db_uuid_id_column(con)
+    db_validators.validate_db_titles_removed(con)
+    db_validators.validate_db_split_logic(con)
+
+
+    print("DB data validation completed successfully \n")
 
     print("Pipeline completed successfully")
 
