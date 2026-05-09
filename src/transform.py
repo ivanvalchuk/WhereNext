@@ -1,16 +1,13 @@
 import re
-from src.config.paths import RAW_DIR, WAREHOUSE_DIR
-
-from src.extract import df
+import pandas as pd
 
 
-db_path = WAREHOUSE_DIR / "customers_pipeline.duckdb"
-csv_path = RAW_DIR / "raw_customers.csv"
-
-def transform():
+def transform_customers(df: pd.DataFrame) -> pd.DataFrame:
 
     print("Started transformation...")
 
+    # avoid mutating original dataframe
+    df = df.copy()
 
     df["clean_name"] = df["name"].str.replace(
         r"^(Dr\.|Miss|Mr\.|Mrs\.|Ms\.)\s+",
@@ -30,8 +27,5 @@ def transform():
 
     transformed_df = df[["id", "first_name", "last_name"]]
 
-    print("Transformation completed successfully")
+    print("Transformation completed successfully \n")
     return transformed_df
-
-if __name__ == "__main__":
-    transform()

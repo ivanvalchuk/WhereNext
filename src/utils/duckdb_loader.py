@@ -45,25 +45,3 @@ def load_dataframe(
     )
 
     return load_info
-
-
-def load_csv(
-    pipeline: dlt.Pipeline,
-    csv_path: Path,
-    table_name: str,
-    write_disposition: str = "replace",
-):
-    """
-    Read CSV and load it into DuckDB.
-    """
-
-    # read CSV into DataFrame
-    df = pd.read_csv(csv_path)
-
-    # reuse generic DataFrame loader
-    return load_dataframe(
-        pipeline=pipeline,
-        df=df,
-        table_name=table_name,
-        write_disposition=write_disposition,
-    )
