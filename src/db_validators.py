@@ -1,5 +1,4 @@
-
-
+from src.config.db import STG_CUSTOMERS_TABLE
 # ------------------------------------------------------------------------------------------------------------------------------------------
 # Database validators
 # ------------------------------------------------------------------------------------------------------------------------------------------
@@ -8,9 +7,9 @@ def validate_db_row_count(
         con,
         expected_count: int
 ) -> None:
-    result = con.execute("""
+    result = con.execute(f"""
         SELECT COUNT(*) 
-        FROM stg_data.customers
+        FROM {STG_CUSTOMERS_TABLE}
     """).fetchone()[0]
 
     if result != expected_count:
@@ -20,9 +19,9 @@ def validate_db_row_count(
 
 
 def validate_db_no_null(con) -> None:
-    result = con.execute("""
+    result = con.execute(f"""
         SELECT COUNT(*)
-        FROM stg_data.customers
+        FROM {STG_CUSTOMERS_TABLE}
         WHERE id IS NULL
             OR first_name IS NULL
             OR last_name IS NULL
@@ -35,9 +34,9 @@ def validate_db_no_null(con) -> None:
 
 
 def validate_db_unique_ids(con) -> None:
-    result = con.execute("""
+    result = con.execute(f"""
         SELECT COUNT(*) - COUNT(DISTINCT id)
-        FROM stg_data.customers
+        FROM {STG_CUSTOMERS_TABLE}
     """).fetchone()[0]
 
     if result > 0:
@@ -46,15 +45,17 @@ def validate_db_unique_ids(con) -> None:
         )
 
 def validate_db_uuid_id_column(con) -> None:
-    result = con.execute("""
+    UUID_REGEX = (
+        r"^[a-f0-9]{8}-"
+        r"[a-f0-9]{4}-"
+        r"[a-f0-9]{4}-"
+        r"[a-f0-9]{4}-"
+        r"[a-f0-9]{12}$"
+    )
+    result = con.execute(f"""
         SELECT COUNT(*)
-        FROM stg_data.customers
-        WHERE id !~
-            '^[a-f0-9]{8}-'
-            '[a-f0-9]{4}-'
-            '[a-f0-9]{4}-'
-            '[a-f0-9]{4}-'
-            '[a-f0-9]{12}$'
+        FROM {STG_CUSTOMERS_TABLE}
+        WHERE id !~ '{UUID_REGEX}'
     """).fetchone()[0]
 
     if result > 0:
@@ -63,16 +64,20 @@ def validate_db_uuid_id_column(con) -> None:
         )
 
 def validate_db_titles_removed(con) -> None:
-    result = con.execute("""
+    title_regex = (
+        r"(Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)"
+    )
+    result = con.execute(f"""
         SELECT COUNT(*)
-        FROM stg_data.customers
+        FROM {STG_CUSTOMERS_TABLE}
         WHERE
-            first_name ~
-                '(Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)'
+            first_name ~ ?
             OR
-            last_name ~
-                '(Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)'
-    """).fetchone()[0]
+            last_name ~ ?
+    """,
+    [title_regex, title_regex]
+    ).fetchone()[0]
+
     if result > 0:
         raise ValueError(
             "Titles detected in database"
@@ -80,9 +85,9 @@ def validate_db_titles_removed(con) -> None:
 
 
 def validate_db_split_logic(con) -> None:
-     result = con.execute("""
+     result = con.execute(f"""
         SELECT COUNT(*)
-        FROM stg_data.customers
+        FROM {STG_CUSTOMERS_TABLE}
         WHERE 
             array_length(
                 string_split(first_name, ' ')

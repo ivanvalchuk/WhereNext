@@ -1,5 +1,5 @@
 from src.extract import extract_customers
-from src.warehouse import get_connection
+from src.config.db import get_connection
 from src.load import (
     load_raw_customers, 
     load_transformed_customers,
