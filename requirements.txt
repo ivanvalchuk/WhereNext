@@ -52,8 +52,6 @@ ipykernel==7.2.0
 ipython==9.13.0
 ipython_pygments_lexers==1.1.1
 itsdangerous==2.2.0
-# Editable Git install with no remote (jaffle-shop==0.1.0)
--e /Users/ivan/Documents/data_qa/jaffle-shop
 jedi==0.20.0
 Jinja2==3.1.6
 jsonpath-ng==1.7.0
