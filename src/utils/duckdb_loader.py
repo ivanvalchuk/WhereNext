@@ -2,10 +2,12 @@ import dlt
 import pandas as pd
 
 from pathlib import Path
+from src.config.db import get_connection
 
 
 def create_pipeline(
-        db_path: Path
+        db_path: Path,
+        dataset_name: str,
         ) -> dlt.Pipeline:
     """
     Create and return a dlt DuckDB pipeline.
@@ -19,7 +21,8 @@ def create_pipeline(
         pipeline_name="customers_pipeline",
         destination=dlt.destinations.duckdb(
             credentials={"database": str(db_path)}
-        )
+        ),
+        dataset_name=dataset_name,
     )
 
     return pipeline
@@ -31,9 +34,18 @@ def load_dataframe(
         table_name: str,
         write_disposition: str = "append",
 ):
-    """
-    Load DataFrame into DuckDB.
-    """
+    con = get_connection()
+    try:
+        tables = con.execute("""
+            SHOW TABLES
+        """).df()
+        if table_name in tables["name"].values:
+            write_disposition = "replace"
+        else:
+            write_disposition = "append"
+    
+    finally:
+        con.close()
 
     # load DataFrame into DuckDB.
     load_info = pipeline.run(

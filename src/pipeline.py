@@ -17,7 +17,8 @@ def run_pipeline() -> None:
     print("Starting pipeline...")
 
     pipeline = create_pipeline(
-        db_path=DB_PATH
+        db_path=DB_PATH,
+        dataset_name="main",
     )
 
      # extract raw source data
