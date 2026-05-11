@@ -4,6 +4,8 @@ from src.load import (
     load_raw_customers, 
     load_transformed_customers,
 )
+from src.utils.duckdb_loader import create_pipeline
+from src.config.db import DB_PATH
 
 from src.transform import transform_customers
 
@@ -14,11 +16,17 @@ def run_pipeline() -> None:
 
     print("Starting pipeline...")
 
+    pipeline = create_pipeline(
+        db_path=DB_PATH,
+        dataset_name="main"
+    )
+
      # extract raw source data
     raw_df = extract_customers()
     
     # load raw layer
-    load_raw_customers(raw_df)
+    load_raw_customers(pipeline=pipeline,
+                       raw_df=raw_df)
 
     # transform data
     transformed_df = transform_customers(raw_df)
@@ -38,7 +46,8 @@ def run_pipeline() -> None:
     print("Data validation completed successfully \n")
 
     # load transformed layer
-    load_transformed_customers(transformed_df)
+    load_transformed_customers(pipeline=pipeline,
+                               transformed_df=transformed_df)
 
     # validate transformed data
     print("Starting DB data validation...")
