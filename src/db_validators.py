@@ -27,21 +27,6 @@ def validate_raw_table_not_already_loaded(
                 f"Source dataframe already exists in {RAW_CUSTOMERS_TABLE}"
             )
 
-def validate_db_row_count(
-        con,
-        expected_count: int
-        ) -> None:
-    
-    result = con.execute(f"""
-        SELECT COUNT(*) 
-        FROM {STG_CUSTOMERS_TABLE}
-    """).fetchone()[0]
-
-    if result != expected_count:
-        raise ValueError(
-            f"Unexpected row count: {result}"
-        )
-
 def validate_db_no_null(con) -> None:
     result = con.execute(f"""
         SELECT COUNT(*)

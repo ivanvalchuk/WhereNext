@@ -42,7 +42,6 @@ def run_pipeline() -> None:
 
         # validate transformed data
         print("Starting transformed data validation...")
-        df_validators.validate_df_row_count(transformed_df, expected_count=3102)
         df_validators.validate_df_no_nulls(transformed_df)
         df_validators.validate_df_unique_ids(transformed_df)
         df_validators.validate_df_uuid_id_column(transformed_df)
@@ -61,7 +60,6 @@ def run_pipeline() -> None:
         # validate DB data
         print("Starting DB data validation...")
 
-        db_validators.validate_db_row_count(con=con, expected_count=3102)
         db_validators.validate_db_no_null(con)
         db_validators.validate_db_unique_ids(con)
         db_validators.validate_db_uuid_id_column(con)

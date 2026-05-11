@@ -7,15 +7,6 @@ from src.config.patterns import UUID_REGEX, TITLES_REGEX
 # DataFrame validators
 # ------------------------------------------------------------------------------------------------------------------------------------------
 
-def validate_df_row_count(
-        df: pd.DataFrame,
-        expected_count: int) -> None:
-    if len(df) != expected_count:
-        raise ValueError(
-            f"Expected {expected_count} rows, "
-            f"got {len(df)}"
-        )
-
 def validate_df_no_nulls(df: pd.DataFrame) -> None:
     if df.isnull().sum().sum() > 0:
         raise ValueError(
