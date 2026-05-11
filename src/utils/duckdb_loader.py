@@ -5,8 +5,7 @@ from pathlib import Path
 
 
 def create_pipeline(
-        db_path: Path,
-        dataset_name: str,
+        db_path: Path
         ) -> dlt.Pipeline:
     """
     Create and return a dlt DuckDB pipeline.
@@ -20,8 +19,7 @@ def create_pipeline(
         pipeline_name="customers_pipeline",
         destination=dlt.destinations.duckdb(
             credentials={"database": str(db_path)}
-        ),
-        dataset_name=dataset_name
+        )
     )
 
     return pipeline
@@ -31,7 +29,7 @@ def load_dataframe(
         pipeline: dlt.Pipeline,
         df: pd.DataFrame,
         table_name: str,
-        write_disposition: str = "replace",
+        write_disposition: str = "append",
 ):
     """
     Load DataFrame into DuckDB.

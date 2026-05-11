@@ -1,12 +1,37 @@
-from src.config.db import STG_CUSTOMERS_TABLE
+import pandas as pd
+
+from src.config.db import RAW_CUSTOMERS_TABLE, STG_CUSTOMERS_TABLE
+from src.config.patterns import UUID_REGEX, TITLES_REGEX
 # ------------------------------------------------------------------------------------------------------------------------------------------
 # Database validators
 # ------------------------------------------------------------------------------------------------------------------------------------------
 
+def validate_raw_table_not_already_loaded(
+        con,
+        source_df: pd.DataFrame
+        ) -> None:
+    tables = con.execute("""
+        SHOW TABLES
+    """).df()
+
+    # First run - table doesn't exist yet
+    if RAW_CUSTOMERS_TABLE in tables["name"].values:
+
+        db_df = con.sql(f"""
+            SELECT *
+            FROM {RAW_CUSTOMERS_TABLE}
+            """).df()
+    
+        if db_df.equals(source_df):
+            raise ValueError(
+                f"Source dataframe already exists in {RAW_CUSTOMERS_TABLE}"
+            )
+
 def validate_db_row_count(
         con,
         expected_count: int
-) -> None:
+        ) -> None:
+    
     result = con.execute(f"""
         SELECT COUNT(*) 
         FROM {STG_CUSTOMERS_TABLE}
@@ -16,7 +41,6 @@ def validate_db_row_count(
         raise ValueError(
             f"Unexpected row count: {result}"
         )
-
 
 def validate_db_no_null(con) -> None:
     result = con.execute(f"""
@@ -32,7 +56,6 @@ def validate_db_no_null(con) -> None:
             "NULL values detected in database"
         )
 
-
 def validate_db_unique_ids(con) -> None:
     result = con.execute(f"""
         SELECT COUNT(*) - COUNT(DISTINCT id)
@@ -45,18 +68,14 @@ def validate_db_unique_ids(con) -> None:
         )
 
 def validate_db_uuid_id_column(con) -> None:
-    UUID_REGEX = (
-        r"^[a-f0-9]{8}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{12}$"
-    )
+
     result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
-        WHERE id !~ '{UUID_REGEX}'
-    """).fetchone()[0]
+        WHERE id !~ ?
+    """,
+    [UUID_REGEX]
+    ).fetchone()[0]
 
     if result > 0:
         raise ValueError(
@@ -64,9 +83,6 @@ def validate_db_uuid_id_column(con) -> None:
         )
 
 def validate_db_titles_removed(con) -> None:
-    title_regex = (
-        r"(Dr\.|Miss|Mr\.|Mrs\.|Ms\.|MD|PhD|DDS|DVM|Jr\.|II|III)"
-    )
     result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
@@ -75,14 +91,13 @@ def validate_db_titles_removed(con) -> None:
             OR
             last_name ~ ?
     """,
-    [title_regex, title_regex]
+    [TITLES_REGEX, TITLES_REGEX]
     ).fetchone()[0]
 
     if result > 0:
         raise ValueError(
             "Titles detected in database"
         )
-
 
 def validate_db_split_logic(con) -> None:
      result = con.execute(f"""
@@ -102,6 +117,4 @@ def validate_db_split_logic(con) -> None:
         raise ValueError(
             "Invalid split logic detected in database"
         )
-
-
-
+     

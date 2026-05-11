@@ -1,5 +1,6 @@
 import re
 import pandas as pd
+from src.config.patterns import UUID_REGEX, TITLES_REGEX
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------
@@ -30,13 +31,7 @@ def validate_df_unique_ids(df: pd.DataFrame) -> None:
 
 
 def validate_df_uuid_id_column(df: pd.DataFrame) -> None:
-    pattern = re.compile(
-        r"^[a-f0-9]{8}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{4}-"
-        r"[a-f0-9]{12}$"
-    )
+    pattern = re.compile(UUID_REGEX)
 
     if not df["id"].apply(
              lambda x: isinstance(x, str)
@@ -76,24 +71,23 @@ def validate_df_first_name_values(df: pd.DataFrame) -> None:
     
 
 def validate_df_titles_removed(df: pd.DataFrame):
-    forbidden = ( 
-        r"(?:Dr\.|Miss|Mr\.|Mrs\.|Ms\."
-        r"|MD|PhD|DDS|DVM|Jr\.|II|III)"
-    )
 
     if df["first_name"].str.contains(
-        forbidden,
+        TITLES_REGEX,
         case=False,
-        regex=True
+        regex=True,
+        na=False,
     ).any():
         
         raise ValueError(
             "Titles detected in first_name"
         )
+    
     if df["last_name"].str.contains(
-        forbidden,
+        TITLES_REGEX,
         case=False,
-        regex=True
+        regex=True,
+        na=False,
     ).any():
         
         raise ValueError(
