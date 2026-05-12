@@ -13,4 +13,9 @@ def extract_customers() -> pd.DataFrame:
     # ensure raw directory exists
     csv_path.parent.mkdir(parents=True, exist_ok=True)
 
+    if not csv_path.exists():
+        raise FileNotFoundError(
+            f"Source file not found: {csv_path}"
+        )
+
     return pd.read_csv(csv_path)

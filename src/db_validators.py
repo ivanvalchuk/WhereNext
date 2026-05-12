@@ -10,25 +10,26 @@ def validate_raw_table_not_already_loaded(
         con,
         source_df: pd.DataFrame
         ) -> None:
-    tables = con.execute("""
+    tables = con.sql("""
         SHOW TABLES
     """).df()
 
     # First run - table doesn't exist yet
-    if RAW_CUSTOMERS_TABLE in tables["name"].values:
+    if RAW_CUSTOMERS_TABLE not in tables["name"].values:
+        return
 
-        db_df = con.sql(f"""
-            SELECT *
-            FROM {RAW_CUSTOMERS_TABLE}
-            """).df()
-    
-        if db_df.equals(source_df):
-            raise ValueError(
-                f"Source dataframe already exists in {RAW_CUSTOMERS_TABLE}"
-            )
+    db_df = con.sql(f"""
+        SELECT *
+        FROM {RAW_CUSTOMERS_TABLE}
+        """).df()
+
+    if db_df.equals(source_df):
+        raise ValueError(
+            f"Source dataframe already exists in {RAW_CUSTOMERS_TABLE}"
+        )
 
 def validate_db_no_null(con) -> None:
-    result = con.execute(f"""
+    result = con.sql(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE id IS NULL
@@ -42,7 +43,7 @@ def validate_db_no_null(con) -> None:
         )
 
 def validate_db_unique_ids(con) -> None:
-    result = con.execute(f"""
+    result = con.sql(f"""
         SELECT COUNT(*) - COUNT(DISTINCT id)
         FROM {STG_CUSTOMERS_TABLE}
     """).fetchone()[0]
@@ -54,7 +55,7 @@ def validate_db_unique_ids(con) -> None:
 
 def validate_db_uuid_id_column(con) -> None:
 
-    result = con.execute(f"""
+    result = con.sql(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE id !~ ?
@@ -68,7 +69,7 @@ def validate_db_uuid_id_column(con) -> None:
         )
 
 def validate_db_titles_removed(con) -> None:
-    result = con.execute(f"""
+    result = con.sql(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE
@@ -85,7 +86,7 @@ def validate_db_titles_removed(con) -> None:
         )
 
 def validate_db_split_logic(con) -> None:
-     result = con.execute(f"""
+     result = con.sql(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE 
