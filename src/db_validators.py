@@ -10,7 +10,7 @@ def validate_raw_table_not_already_loaded(
         con,
         source_df: pd.DataFrame
         ) -> None:
-    tables = con.sql("""
+    tables = con.execute("""
         SHOW TABLES
     """).df()
 
@@ -18,7 +18,7 @@ def validate_raw_table_not_already_loaded(
     if RAW_CUSTOMERS_TABLE not in tables["name"].values:
         return
 
-    db_df = con.sql(f"""
+    db_df = con.execute(f"""
         SELECT *
         FROM {RAW_CUSTOMERS_TABLE}
         """).df()
@@ -29,7 +29,7 @@ def validate_raw_table_not_already_loaded(
         )
 
 def validate_db_no_null(con) -> None:
-    result = con.sql(f"""
+    result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE id IS NULL
@@ -43,7 +43,7 @@ def validate_db_no_null(con) -> None:
         )
 
 def validate_db_unique_ids(con) -> None:
-    result = con.sql(f"""
+    result = con.execute(f"""
         SELECT COUNT(*) - COUNT(DISTINCT id)
         FROM {STG_CUSTOMERS_TABLE}
     """).fetchone()[0]
@@ -55,7 +55,7 @@ def validate_db_unique_ids(con) -> None:
 
 def validate_db_uuid_id_column(con) -> None:
 
-    result = con.sql(f"""
+    result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE id !~ ?
@@ -69,7 +69,7 @@ def validate_db_uuid_id_column(con) -> None:
         )
 
 def validate_db_titles_removed(con) -> None:
-    result = con.sql(f"""
+    result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE
@@ -86,7 +86,7 @@ def validate_db_titles_removed(con) -> None:
         )
 
 def validate_db_split_logic(con) -> None:
-     result = con.sql(f"""
+     result = con.execute(f"""
         SELECT COUNT(*)
         FROM {STG_CUSTOMERS_TABLE}
         WHERE 
