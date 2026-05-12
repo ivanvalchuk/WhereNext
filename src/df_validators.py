@@ -15,21 +15,33 @@ def validate_df_no_nulls(df: pd.DataFrame) -> None:
 
 
 def validate_df_unique_ids(df: pd.DataFrame) -> None:
-    if not df["id"].is_unique:
+    duplicate_ids = df.loc[
+        df["id"].duplicated(),
+        "id"
+    ].to_list()
+
+    if duplicate_ids:
         raise ValueError(
-            "Duplicate IDs detected"
+            f"Duplicate IDs detected: {duplicate_ids}"
         )
 
 
 def validate_df_uuid_id_column(df: pd.DataFrame) -> None:
     pattern = re.compile(UUID_REGEX)
 
-    if not df["id"].apply(
-             lambda x: isinstance(x, str)
+    valid_mask = df["id"].apply(
+        lambda x: isinstance(x, str)
         and bool(pattern.match(x))
-    ).all():
+    )
+
+    if not valid_mask.all():
+        invalid_ids = df.loc[
+            ~valid_mask,
+            "id"
+        ].to_list()
+
         raise ValueError(
-            "Invalid UUID format detected"
+            f"Invalid UUID format detected: {invalid_ids}"
         )
     
 

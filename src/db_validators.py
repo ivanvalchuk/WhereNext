@@ -43,14 +43,16 @@ def validate_db_no_null(con) -> None:
         )
 
 def validate_db_unique_ids(con) -> None:
-    result = con.execute(f"""
-        SELECT COUNT(*) - COUNT(DISTINCT id)
+    duplicate_ids = con.execute(f"""
+        SELECT id
         FROM {STG_CUSTOMERS_TABLE}
-    """).fetchone()[0]
+        GROUP BY id
+        HAVING COUNT(*) > 1
+    """).fetchdf()["id"].to_list()
 
-    if result > 0:
+    if duplicate_ids:
         raise ValueError(
-            "Duplicate IDs detected in database"
+            f"Duplicate IDs detected in database: {duplicate_ids}"
         )
 
 def validate_db_uuid_id_column(con) -> None:
