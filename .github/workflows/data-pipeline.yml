@@ -29,4 +29,15 @@ jobs:
 
       - name: Run customers_pipeline
         run: |
-          python -m src.customers_pipeline
+          mkdir -p summary
+          python -m src.customers_pipeline \
+          > summary/pipeline.log 2>&1
+      
+      - name: Upload pipeline logs
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pipeline-logs
+          path: summary/
+          
+        
