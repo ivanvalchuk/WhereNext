@@ -28,16 +28,4 @@ jobs:
         run: uv pip install --system -r requirements.txt
 
       - name: Run customers_pipeline
-        run: |
-          mkdir -p summary
-          python -m src.customers_pipeline \
-          > summary/pipeline.log 2>&1
-      
-      - name: Upload pipeline logs
-        uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: pipeline-logs
-          path: summary/
-          
-        
+        run: python -m src.customers_pipeline
