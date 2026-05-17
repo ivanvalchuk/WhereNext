@@ -1,7 +1,7 @@
 from src.extract import extract_customers
 from src.config.db import get_connection
 from src.load import (
-    load_raw_customers, 
+    load_raw_customers,
     load_transformed_customers,
 )
 from src.utils.duckdb_loader import create_pipeline
@@ -12,6 +12,7 @@ from src.transform import transform_customers
 import src.df_validators as df_validators
 import src.db_validators as db_validators
 
+
 def run_pipeline() -> None:
 
     print("Starting pipeline...")
@@ -21,21 +22,17 @@ def run_pipeline() -> None:
         dataset_name="main",
     )
 
-     # extract raw source data
+    # extract raw source data
     raw_df = extract_customers()
-    
+
     con = get_connection()
 
     try:
         # verify raw_table not already loaded
-        db_validators.validate_raw_table_not_already_loaded(
-            con=con, 
-            source_df=raw_df
-        )
+        db_validators.validate_raw_table_not_already_loaded(con=con, source_df=raw_df)
 
         # load raw layer
-        load_raw_customers(pipeline=pipeline,
-                        raw_df=raw_df)
+        load_raw_customers(pipeline=pipeline, raw_df=raw_df)
 
         # transform data
         transformed_df = transform_customers(raw_df)
@@ -54,8 +51,7 @@ def run_pipeline() -> None:
         print("Data validation completed successfully \n")
 
         # load transformed layer
-        load_transformed_customers(pipeline=pipeline,
-                                transformed_df=transformed_df)
+        load_transformed_customers(pipeline=pipeline, transformed_df=transformed_df)
 
         # validate DB data
         print("Starting DB data validation...")
@@ -66,13 +62,13 @@ def run_pipeline() -> None:
         db_validators.validate_db_titles_removed(con)
         db_validators.validate_db_split_logic(con)
 
-
         print("DB data validation completed successfully \n")
 
         print("Pipeline completed successfully")
 
     finally:
         con.close()
+
 
 if __name__ == "__main__":
     run_pipeline()

@@ -1,15 +1,10 @@
 import pandas as pd
 from dlt.pipeline import Pipeline
 from src.utils.duckdb_loader import load_dataframe
-from src.config.db import (
-    RAW_CUSTOMERS_TABLE, STG_CUSTOMERS_TABLE,
-    get_connection
-)
+from src.config.db import RAW_CUSTOMERS_TABLE, STG_CUSTOMERS_TABLE, get_connection
 
-def load_raw_customers(
-        pipeline: Pipeline, 
-        raw_df: pd.DataFrame
-        ) -> None:
+
+def load_raw_customers(pipeline: Pipeline, raw_df: pd.DataFrame) -> None:
 
     print("Started loading raw data")
 
@@ -38,10 +33,8 @@ def load_raw_customers(
 
 
 def load_transformed_customers(
-        pipeline: Pipeline,
-        transformed_df: pd.DataFrame,
-        write_disposition: str = "append"
-        ) -> None:
+    pipeline: Pipeline, transformed_df: pd.DataFrame, write_disposition: str = "append"
+) -> None:
 
     print("Started loading transformed data")
 

@@ -5,22 +5,20 @@ from pathlib import Path
 
 
 def create_pipeline(
-        db_path: Path,
-        dataset_name: str,
-        ) -> dlt.Pipeline:
+    db_path: Path,
+    dataset_name: str,
+) -> dlt.Pipeline:
     """
     Create and return a dlt DuckDB pipeline.
     """
 
     # create warehouse directory if needed
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    
+
     # configure dlt pipeline
     pipeline = dlt.pipeline(
         pipeline_name="jaffle-shop",
-        destination=dlt.destinations.duckdb(
-            credentials={"database": str(db_path)}
-        ),
+        destination=dlt.destinations.duckdb(credentials={"database": str(db_path)}),
         dataset_name=dataset_name,
     )
 
@@ -28,11 +26,11 @@ def create_pipeline(
 
 
 def load_dataframe(
-        pipeline: dlt.Pipeline,
-        df: pd.DataFrame,
-        table_name: str,
-        write_disposition: str = "append",
-        ) -> None:
+    pipeline: dlt.Pipeline,
+    df: pd.DataFrame,
+    table_name: str,
+    write_disposition: str = "append",
+) -> None:
 
     # load DataFrame into DuckDB.
     load_info = pipeline.run(

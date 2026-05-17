@@ -19,5 +19,6 @@ STG_CUSTOMERS_TABLE = "stg_customers"
 # Connections
 # ------------------------------------------------------------------------------------------------------------------------------------------
 
+
 def get_connection() -> duckdb.DuckDBPyConnection:
     return duckdb.connect(DB_PATH)

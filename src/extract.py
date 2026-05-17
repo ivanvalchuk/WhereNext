@@ -3,7 +3,7 @@ import pandas as pd
 from src.config.paths import RAW_DIR
 
 
-def extract_customers() -> pd.DataFrame: 
+def extract_customers() -> pd.DataFrame:
     """
     Read raw customers CSV.
     """
@@ -14,8 +14,6 @@ def extract_customers() -> pd.DataFrame:
     csv_path.parent.mkdir(parents=True, exist_ok=True)
 
     if not csv_path.exists():
-        raise FileNotFoundError(
-            f"Source file not found: {csv_path}"
-        )
+        raise FileNotFoundError(f"Source file not found: {csv_path}")
 
     return pd.read_csv(csv_path)
